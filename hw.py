@@ -1,27 +1,17 @@
 import cv2
 import numpy as np
 
-image = cv2.imread("jetlearn.jpg")
+img = cv2.imread("lesson4/coins.jpg")
+eyes_gray = cv2.GaussianBlur(cv2.cvtColor(cv2.imread("lesson4/coins.jpg"),cv2.COLOR_BGR2GRAY),(3,3),0)
+detected_circles = cv2.HoughCircles(eyes_gray,cv2.HOUGH_GRADIENT, 1, 20, param1=50, param2 = 30, minRadius = 1, maxRadius = 40)
 
-if image is None:
-  print("image has not been found")
-  exit()
+if detected_circles is not None:
+    detected_circles = np.uint16(np.around(detected_circles))
+    for pt in detected_circles[0, :] :
+        a, b, r = pt[0], pt[1], pt[2]
+        cv2.circle(img, (a,b), r, (0,255,0), 2)
+        cv2.circle(img, (a,b), 1, (0,255,0), 3)
+    cv2.imshow("Detected Circles",img)
+    cv2.waitKey(0)
 
-colorchoice = int(input("Enter 1 to open the image, 2 to save it 3 to convert to grayscale 4 to convert to hsv "))
-
-if colorchoice == 1:
-  cv2.imshow("original image",image)
-
-elif colorchoice == 2:
-  cv2.imwrite("savedimage.jpg",image)
-
-elif colorchoice == 3:
-  new = cv2.cvtColor(image,cv2.COLOR_RGB2GRAY)
-  cv2.imshow("grayscale",new)
-
-elif colorchoice == 4:
-  new = cv2.cvtColor(image,cv2.COLOR_RGB2HSV)
-  cv2.imshow("hsv",new)
-
-cv2.waitKey(0)
 cv2.destroyAllWindows()
